@@ -15,15 +15,34 @@ def main(argv: list[str] | None = None) -> int:
     if not argv or argv[0] in {"-h", "--help", "help"}:
         print(
             "用法:\n"
-            "  python cli.py panel-demo\n"
-            "  python cli.py advice-demo\n"
-            "  python cli.py summary\n"
-            "  python cli.py ref <code>          # 如 600000，需网络+akshare\n"
+            "  python cli.py analyze <code>     # 综合分析 000001 / 600000\n"
+            "  python cli.py sentiment          # 市场情绪\n"
+            "  python cli.py summary            # 今日摘要演示/组装\n"
+            "  python cli.py panel-demo         # 回测面板诚实化演示\n"
+            "  python cli.py advice-demo        # 指数分档演示\n"
+            "  python cli.py ref <code>         # 个股 ROUND7 参考数据\n"
+            "  python cli.py market-ref         # 市场层参考（两融/质押/解禁窗）\n"
             "  python cli.py explain-demo\n"
+            "  python cli.py build              # 写出 out/daily.json\n"
         )
         return 0
 
     cmd = argv[0]
+
+    if cmd == "analyze":
+        if len(argv) < 2:
+            print("需要代码，例如: python cli.py analyze 600000", file=sys.stderr)
+            return 2
+        from app.analyze import analyze
+
+        _print(analyze(argv[1]))
+        return 0
+
+    if cmd == "sentiment":
+        from app.market_sentiment import build_sentiment
+
+        _print(build_sentiment())
+        return 0
 
     if cmd == "panel-demo":
         from app.sector_panel import demo_failed_system, evaluate_system_display
@@ -91,6 +110,12 @@ def main(argv: list[str] | None = None) -> int:
         _print(fetch_stock_reference(argv[1]))
         return 0
 
+    if cmd == "market-ref":
+        from app.reference_data import fetch_market_reference
+
+        _print(fetch_market_reference())
+        return 0
+
     if cmd == "explain-demo":
         from app.scoring_explain import explain_score
 
@@ -107,6 +132,11 @@ def main(argv: list[str] | None = None) -> int:
             )
         )
         return 0
+
+    if cmd == "build":
+        from tools.build_daily import main as build_main
+
+        return build_main()
 
     print(f"未知命令: {cmd}", file=sys.stderr)
     return 2
